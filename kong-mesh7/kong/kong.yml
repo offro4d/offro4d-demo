@@ -1,0 +1,60 @@
+_format_version: "3.0"
+services:
+  - name: mesh7
+    url: http://127.0.0.1:9195
+    routes:
+      - name: mcp
+        paths: ["/mcp"]
+        strip_path: false
+        plugins:
+          - name: jwt
+            config:
+              key_claim_name: iss
+              claims_to_verify: [exp]
+          - name: post-function
+            config:
+              access:
+                - |
+                  -- Runs as post-function: after the jwt plugin has verified the token.
+                  -- The door, with Kong OSS only: MCP 2026-07-28 puts the method and the tool
+                  -- name in headers (Mcp-Method, Mcp-Name), so the gateway can decide per tool
+                  -- without reading the JSON-RPC body. Here: each CRM tool requires a scope,
+                  -- read from the Keycloak token the jwt plugin already verified.
+                  local required = {
+                    ["crm.search_customers"] = "crm:read",  ["crm.get_customer"] = "crm:read",
+                    ["crm.update_customer"]  = "crm:write", ["crm.send_invoice_email"] = "crm:write",
+                  }
+                  local method = kong.request.get_header("Mcp-Method")
+                  if method ~= "tools/call" then return end
+                  local tool = kong.request.get_header("Mcp-Name")
+                  if not tool then
+                    return kong.response.exit(400, { error = "tools/call without Mcp-Name header" })
+                  end
+                  local need = required[tool]
+                  if not need then
+                    return kong.response.exit(403, { error = "tool not exposed through this gateway: " .. tool })
+                  end
+                  local auth = kong.request.get_header("Authorization") or ""
+                  local payload = auth:match("^Bearer%s+[^.]+%.([^.]+)%.")
+                  local claims = payload and require("cjson.safe").decode(require("ngx.base64").decode_base64url(payload)) or {}
+                  local scopes = " " .. (claims.scope or "") .. " "
+                  if not scopes:find(" " .. need .. " ", 1, true) then
+                    return kong.response.exit(403, { error = "scope " .. need .. " required for " .. tool,
+                                                     user = claims.preferred_username, agent = claims.azp })
+                  end
+consumers:
+  - username: keycloak-mesh7-demo
+    jwt_secrets:
+      - key: http://localhost:8180/realms/mesh7-demo
+        algorithm: RS256
+        rsa_public_key: |
+          -----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqHOi6uDOlsgBEWNxU4h6
+          yUqxBxdjsTsd5nM+2O3vaZPkNbHCP1ZYdu9d4af8fIl8xwUlNUcGtuRwmR8Pq6f0
+          b5RkZm7JKTys2lXEqJBIxyXAyWk4d6ut7NP0vmdKNbP07VZ1f+ohVBdbsO0fM/xl
+          XCO3xKu4dMKiKS+69k07PvDwexPlBik92Puz+iVCiGSKLOv8nl8h3pN55hhXlv5/
+          3RCa3r2QJkt7DkcmWu/Um/oNxtv24bDecgtW05JHBcC+4187hdeN1TPnfeE2WN5e
+          TDDni29NotDtJVu1/+M1+Z82QfLS+FKPDD0K8mYZ2G8PMYDk5wl+ClzEsuppBu9p
+          UwIDAQAB
+          -----END PUBLIC KEY-----
+

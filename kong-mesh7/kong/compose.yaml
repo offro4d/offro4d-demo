@@ -1,0 +1,18 @@
+# Kong OSS 3.9 (the last open-source release) in DB-less mode, in front of
+# the mesh7 test instance (:9195). Host network: it reaches mesh7 on
+# 127.0.0.1 and serves the proxy on :8000.
+services:
+  kong:
+    image: kong:3.9
+    network_mode: host
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_PROXY_LISTEN: 127.0.0.1:8000
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_ADMIN_GUI_LISTEN: "off"
+      KONG_STATUS_LISTEN: "off"
+      KONG_UNTRUSTED_LUA: "on"          # pre-function needs cjson and ngx; demo only
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+    volumes:
+      - ./kong.yml:/kong/kong.yml:ro

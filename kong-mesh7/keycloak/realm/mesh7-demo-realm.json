@@ -1,0 +1,89 @@
+{
+  "realm": "mesh7-demo",
+  "enabled": true,
+  "displayName": "mesh7 demo",
+  "organizationsEnabled": true,
+  "accessTokenLifespan": 900,
+  "roles": {
+    "realm": [
+      {
+        "name": "crm-user",
+        "description": "Works with the CRM"
+      },
+      {
+        "name": "approver",
+        "description": "Answers mesh7 approvals (DSI)"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@offroad.example",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Demo",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "crm-user"
+      ]
+    },
+    {
+      "username": "bob",
+      "email": "bob@offroad.example",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Demo",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "bob-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "crm-user",
+        "approver"
+      ]
+    },
+    {
+      "username": "carol",
+      "email": "carol@velens.example",
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Demo",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol-demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "crm-user"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "sales-assistant",
+      "name": "Sales assistant (agent)",
+      "description": "An agent acting for a signed-in human: azp = the agent, sub = the human",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "sales-assistant-demo-secret",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+name: sales-assistant
+agent: "sales-assistant"
+rules:
+  - tools: ["crm.search_customers", "crm.get_customer"]
+    action: allow
+  - tools: ["crm.update_customer"]
+    action: human_approval
+  - tools: ["*"]
+    action: deny

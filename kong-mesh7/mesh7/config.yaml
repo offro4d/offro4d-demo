@@ -1,0 +1,15 @@
+port: 9195
+trace_file: traces.jsonl      # written here when the demo runs, not versioned
+policy_dir: policies
+auth:
+  jwt:
+    jwks_url: http://localhost:8180/realms/mesh7-demo/protocol/openid-connect/certs
+    issuer: http://localhost:8180/realms/mesh7-demo
+    audience: mesh7
+    agent_claim: azp
+    user_claim: preferred_username
+mcp_servers:
+  - name: crm
+    transport: stdio
+    command: python3
+    args: ["acme_crm.py"]          # relative to this folder: start mesh7 from here
